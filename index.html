@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda de Trabalho Semanal · 30 Nov – 4 Dez</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7078;--bd:#e3e1da;--ac:#1f6f5c;--acs:#dff1ea;--g:#2e9e5b;--r:#d64545;--w:#9a9a9a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--tx:#ececec;--mut:#9aa0a8;--bd:#33373d;--ac:#4cc0a0;--acs:#1d3a33;--g:#4cc27f;--r:#ef6a6a;--w:#777;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--tx:#ececec;--mut:#9aa0a8;--bd:#33373d;--ac:#4cc0a0;--acs:#1d3a33;--g:#4cc27f;--r:#ef6a6a;--w:#777;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 2px}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:16px}
+.prog{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;display:flex;margin:8px 0}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tab{flex:1 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;text-align:center;min-width:84px}
+.tab small{display:block;color:var(--mut);font-size:.75rem}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tab.on small{color:#e8f5f0}
+.tab.today:not(.on){border-color:var(--ac)}
+.task{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center}
+.st{font-size:1.5rem;border:0;background:none;cursor:pointer;line-height:1;padding:4px;border-radius:8px}
+.st:hover{background:var(--acs)}
+input[type=text]{width:100%;font:inherit;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px}
+input[type=text]:hover,input[type=text]:focus{border-color:var(--bd);outline:none;background:var(--bg)}
+.tt{font-weight:600}
+.done .tt{text-decoration:line-through;color:var(--mut)}
+.undone{border-left:4px solid var(--r)}.done{border-left:4px solid var(--g)}.pend{border-left:4px solid var(--w)}
+.nt{font-size:.9rem;color:var(--mut);margin-top:4px}
+.del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:1.1rem;padding:6px;border-radius:8px}
+.del:hover{color:var(--r)}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{border:1px solid var(--bd);background:var(--card)}
+button.pri{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;white-space:nowrap}
+.foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap}
+.ghost{background:none;border:1px solid var(--bd);color:var(--mut);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer;font-size:.85rem}
+#sync{font-weight:600}.warn{color:var(--r)}
+details.task summary{cursor:pointer}.hi{padding:4px 0;font-size:.95rem}h4{margin:10px 0 2px;font-size:.85rem;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agenda de Trabalho Semanal</h1>
+<div class="sub"><span id="range">30 de Novembro – 4 de Dezembro</span> · Toque no ícone para mudar o estado: ⬜ → 🟢 → 🔴 · <span id="sync">A ligar…</span></div>
+<div class="prog">
+  <strong id="pt"></strong>
+  <div class="bar"><i id="bg" style="background:var(--g)"></i><i id="br" style="background:var(--r)"></i></div>
+  <div class="legend"><span>⬜ Por avaliar: <b id="cw"></b></span><span>🟢 Executada: <b id="cg"></b></span><span>🔴 Não executada: <b id="cr"></b></span></div>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="add"><input type="text" id="new" placeholder="Nova tarefa…" maxlength="200"><button class="pri" id="addb">Adicionar</button></div>
+<div id="hist" hidden style="margin-top:18px"></div>
+<div class="foot"><span class="sub" style="margin:0" id="foot">As alterações são partilhadas em tempo real.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="nw">Nova semana</button><button class="ghost" id="hb">Histórico</button><button class="ghost" id="reset">Limpar semana atual</button></span></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="https://nepaljsejoskigqefyzv.supabase.co",SB_KEY="sb_publishable_hyhEvhMcCrJQZn3MK6IC1Q_VEihumEC";
+var ST=["⬜","🟢","🔴"],CL=["pend","done","undone"];
+var MN=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],MF=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"],WD=["Segunda","Terça","Quarta","Quinta","Sexta"];
+var DEFAULT_WEEK="2026-11-30";
+var INIT=["Elaborar e enviar o contrato para a Escola de Condução Elton|0","Criar contas oficiais do Ghetto Restaurante e Bar|0","Confirmar a reunião com a Travell na terça-feira|0","Agendar dias de captação de imagem com o Ghetto Restaurante|0","Falar com a direção da Clínica Flexível|0","Garantir a preparação das apresentações|1","Agendar uma reunião com a Clínica Flexível|1","Assinatura do contrato e alinhamento|1"];
+var $=function(i){return document.getElementById(i)};
+var sb=null,all=[],weekStart=DEFAULT_WEEK,cur=0,timers={},ready=false;
+function pd(x){var a=x.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function fmt(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd}
+function addD(x,n){var d=pd(x);d.setDate(d.getDate()+n);return fmt(d)}
+function daysArr(){return WD.map(function(w,i){var d=pd(addD(weekStart,i));return [w,d.getDate()+" "+MN[d.getMonth()]]})}
+function rangeLabel(x){var a=pd(x),b=pd(addD(x,4));return a.getDate()+" de "+MF[a.getMonth()]+" – "+b.getDate()+" de "+MF[b.getMonth()]}
+function todayIdx(){var t=fmt(new Date());for(var i=0;i<5;i++)if(addD(weekStart,i)==t)return i;return -1}
+function setHdr(){$("range").textContent=rangeLabel(weekStart)}
+function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function status(t,bad){var e=$("sync");e.textContent=t;e.className=bad?"warn":""}
+function items(){return all.filter(function(x){return x.week==weekStart})}
+function dayItems(d){return items().filter(function(x){return x.d==d}).sort(function(a,b){return a.p-b.p})}
+function stats(){var w=0,g=0,r=0;items().forEach(function(t){if(t.s==1)g++;else if(t.s==2)r++;else w++});
+ var n=w+g+r||1;$("cw").textContent=w;$("cg").textContent=g;$("cr").textContent=r;
+ $("bg").style.width=(g/n*100)+"%";$("br").style.width=(r/n*100)+"%";
+ $("pt").textContent=Math.round(g/n*100)+"% da semana concluído ("+g+" de "+(w+g+r)+" tarefas)"}
+function tabs(){var h="";daysArr().forEach(function(d,i){var k=dayItems(i),c=k.filter(function(t){return t.s==1}).length;
+ h+='<button class="tab'+(i==cur?' on':'')+(i==todayIdx()?' today':'')+'" data-d="'+i+'">'+d[0]+'<small>'+d[1]+' · '+c+'/'+k.length+'</small></button>'});$("tabs").innerHTML=h}
+function list(){var k=dayItems(cur),h="";
+ if(!k.length)h='<div class="empty">'+(ready?'Sem tarefas para este dia. Adicione abaixo.':'A carregar…')+'</div>';
+ k.forEach(function(t){h+='<div class="task '+CL[t.s]+'"><div class="row"><button class="st" data-s="'+t.id+'" title="Mudar estado">'+ST[t.s]+'</button><input type="text" class="tt" data-t="'+t.id+'" value="'+esc(t.t)+'" aria-label="Tarefa"><button class="del" data-x="'+t.id+'" title="Remover" aria-label="Remover">✕</button></div><input type="text" class="nt" data-n="'+t.id+'" value="'+esc(t.n)+'" placeholder="Notas…" aria-label="Notas"></div>'});
+ $("list").innerHTML=h}
+function typing(){var a=document.activeElement;return a&&a.tagName=="INPUT"&&$("list").contains(a)}
+function render(){setHdr();tabs();stats();if(!typing())list();histR()}
+function chk(r){if(r&&r.error){status("● Erro ao guardar: "+r.error.message,true);load()}else status("● Sincronizado",false)}
+function find(id){return all.filter(function(x){return x.id==id})[0]}
+function upd(id,patch){var it=find(id);if(!it)return;Object.assign(it,patch);sb.from("tasks").update(patch).eq("id",id).then(chk)}
+function addT(d,t){sb.from("tasks").insert({week:weekStart,d:d,p:Date.now(),t:t,s:0,n:""}).then(function(r){chk(r);load()})}
+function delT(id){all=all.filter(function(x){return x.id!=id});render();sb.from("tasks").delete().eq("id",id).then(chk)}
+async function load(){
+ var a=await sb.from("settings").select("*").eq("key","week_start"),b=await sb.from("tasks").select("*");
+ if(a.error||b.error){status("● Sem ligação à base de dados",true);return}
+ if(a.data[0])weekStart=a.data[0].value;
+ all=b.data;ready=true;status("● Sincronizado",false);render()}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var D=b.dataset;
+ if(D.d!==undefined){cur=+D.d;tabs();list()}
+ else if(D.s!==undefined){var t=find(D.s);if(t){upd(t.id,{s:(t.s+1)%3});tabs();stats();list()}}
+ else if(D.x!==undefined){if(confirm("Remover esta tarefa?"))delT(D.x)}});
+document.addEventListener("input",function(e){var D=e.target.dataset,id=D.t||D.n,f=D.t?"t":"n";if(!id)return;var v=e.target.value;
+ clearTimeout(timers[id+f]);timers[id+f]=setTimeout(function(){var p={};p[f]=v;upd(id,p)},500)});
+document.addEventListener("focusout",function(){setTimeout(function(){if(!typing())list()},200)});
+function add(){var i=$("new"),v=i.value.trim();if(!v)return;addT(cur,v);i.value=""}
+$("addb").onclick=add;$("new").onkeydown=function(e){if(e.key=="Enter")add()};
+$("reset").onclick=function(){if(!confirm("Apagar todas as tarefas da semana atual?"))return;
+ all=all.filter(function(x){return x.week!=weekStart});render();sb.from("tasks").delete().eq("week",weekStart).then(chk)};
+async function newWeek(){if(!ready)return;
+ if(!confirm("Arquivar a semana atual ("+rangeLabel(weekStart)+") e começar uma nova?"))return;
+ var todo=items().filter(function(x){return x.s!=1}),carry=todo.length>0&&confirm("Transportar as "+todo.length+" tarefas não concluídas (⬜ e 🔴) para segunda-feira da nova semana?");
+ var next=addD(weekStart,7);
+ if(carry){var r=await sb.from("tasks").insert(todo.map(function(x,i){return {week:next,d:0,p:Date.now()+i,t:x.t,s:0,n:x.n||""}}));if(r.error){chk(r);return}}
+ var r2=await sb.from("settings").upsert({key:"week_start",value:next},{onConflict:"key"});
+ if(r2.error){chk(r2);return}
+ cur=0;load()}
+function histR(){var p=$("hist");if(p.hidden)return;var g={};
+ all.forEach(function(x){if(x.week<weekStart)(g[x.week]=g[x.week]||[]).push(x)});
+ var ks=Object.keys(g).sort().reverse();
+ if(!ks.length){p.innerHTML='<div class="empty">Ainda não há semanas arquivadas.</div>';return}
+ p.innerHTML=ks.map(function(w){var its=g[w],n=its.filter(function(t){return t.s==1}).length,pct=Math.round(n/its.length*100);
+  var body=WD.map(function(dn,i){var k=its.filter(function(t){return t.d==i}).sort(function(a,b){return a.p-b.p});if(!k.length)return "";
+   return "<h4>"+dn+"</h4>"+k.map(function(t){return '<div class="hi">'+ST[t.s]+" "+esc(t.t)+(t.n?'<div class="nt">'+esc(t.n)+"</div>":"")+"</div>"}).join("")}).join("");
+  return '<details class="task"><summary><b>'+rangeLabel(w)+"</b> · "+pct+"% concluído ("+n+"/"+its.length+")</summary>"+body+"</details>"}).join("")}
+$("nw").onclick=newWeek;
+$("hb").onclick=function(){var p=$("hist");p.hidden=!p.hidden;$("hb").textContent=p.hidden?"Histórico":"Ocultar histórico";histR()};
+var sched=null;function later(){clearTimeout(sched);sched=setTimeout(function(){if(!typing())load()},250)}
+async function boot(){
+ if(!window.supabase){status("● Não foi possível carregar a biblioteca",true);return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY);
+ var r=await sb.from("settings").upsert({key:"week_start",value:DEFAULT_WEEK},{onConflict:"key",ignoreDuplicates:true}).select();
+ if(r.error){status("● Erro de ligação: "+r.error.message,true);return}
+ if(r.data&&r.data.length){await sb.from("tasks").insert(INIT.map(function(x,i){var a=x.split("|");return {week:DEFAULT_WEEK,d:+a[1],p:i+1,t:a[0],s:0,n:""}}))}
+ await load();cur=Math.max(0,todayIdx());render();
+ sb.channel("agenda").on("postgres_changes",{event:"*",schema:"public",table:"tasks"},later).on("postgres_changes",{event:"*",schema:"public",table:"settings"},later)
+  .subscribe(function(st){if(st=="CHANNEL_ERROR"||st=="TIMED_OUT")status("● Sem tempo real; a atualizar a cada 20 s",true)});
+ setInterval(function(){if(!typing())load()},20000)}
+render();boot();
+</script>
+</body>
+</html>
